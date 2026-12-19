@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Голубиная почта — Бали</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;color:#1d2b3a;background:linear-gradient(180deg,#7ec8ff,#d9f2ff 45%,#fff3d6);min-height:100vh;overflow-x:hidden}
+.cloud{position:fixed;font-size:60px;opacity:.8;animation:drift linear infinite;z-index:0}
+@keyframes drift{from{left:-100px}to{left:110vw}}
+header{position:relative;text-align:center;padding:26px 10px 8px;z-index:1}
+h1{margin:0;font-size:34px}
+h1 span{display:inline-block;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-8deg)}}
+main{position:relative;z-index:1;max-width:860px;margin:auto;padding:12px}
+.card{background:#ffffffd9;backdrop-filter:blur(6px);border-radius:18px;padding:18px;margin-bottom:16px;box-shadow:0 6px 20px #0002;animation:pop .6s both}
+@keyframes pop{from{opacity:0;transform:translateY(20px)}}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input{flex:1;min-width:180px;padding:12px;border-radius:12px;border:2px solid #9bc;font-size:16px}
+button{padding:12px 20px;border:0;border-radius:12px;background:linear-gradient(135deg,#ff8a3d,#ff5e62);color:#fff;font-size:16px;cursor:pointer;transition:transform .15s}
+button:hover{transform:scale(1.07) rotate(-1deg)}
+.chip{display:inline-block;background:#e6f3ff;border-radius:20px;padding:4px 12px;margin:3px;cursor:pointer;font-size:13px}
+.chip:hover{background:#ffd9b8}
+.addr{border-left:5px solid #ff8a3d;padding-left:12px;line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}
+.stat{background:#f1f8ff;border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px}
+.bar{height:18px;background:#dbe6f0;border-radius:9px;overflow:hidden;margin-top:12px}
+.bar div{height:100%;width:0;background:repeating-linear-gradient(45deg,#2ecc71,#2ecc71 10px,#27ae60 10px,#27ae60 20px);background-size:28px 28px;animation:stripe 1s linear infinite;transition:width 1s}
+@keyframes stripe{to{background-position:28px 0}}
+svg{width:100%;height:auto;border-radius:14px;background:linear-gradient(#a6dcff,#e9f9ff)}
+#bird{font-size:30px;animation:flap .5s ease-in-out infinite alternate}
+@keyframes flap{to{transform:scale(1.15,.85)}}
+.ev{padding:8px 10px;margin:6px 0;border-radius:10px;background:#f6fbff;animation:pop .5s both}
+.ev.new{background:#fff1d6}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#223;color:#fff;padding:12px 20px;border-radius:30px;z-index:9;opacity:0;transition:.4s}
+#toast.on{opacity:1}
+.conf{position:fixed;top:-20px;font-size:26px;animation:fall 3s linear forwards;z-index:8}
+@keyframes fall{to{top:105vh;transform:rotate(360deg)}}
+</style></head><body>
+<header><h1><span>🕊️</span> Голубиная почта <span>🌴</span></h1><p>Доставка на Бали на крыльях</p></header>
+<main>
+<div class="card"><div class="row"><input id="code" value="GOLUB-001" placeholder="Номер трека">
+<button onclick="track()">Отследить 🔍</button></div>
+<div style="margin-top:8px"><span class="chip" onclick="pick('GOLUB-001')">GOLUB-001</span><span class="chip" onclick="pick('GOLUB-002')">GOLUB-002</span><span class="chip" onclick="pick('GOLUB-003')">GOLUB-003</span></div></div>
+<div id="res" style="display:none">
+<div class="card"><h2 id="title"></h2>
+<div class="addr" id="route"></div>
+<div class="stats"><div class="stat"><b id="s1">0</b>км пройдено</div><div class="stat"><b id="s2">0</b>км осталось</div><div class="stat"><b id="s3">0</b>ETA</div><div class="stat"><b id="s4">0</b>км/ч</div></div>
+<div class="bar"><div id="prog"></div></div><p id="etad" style="font-weight:600;color:#c0561a"></p><p id="where" style="font-size:18px;margin:6px 0"></p><p id="status" style="font-weight:600"></p></div>
+<div class="card"><svg viewBox="0 0 800 300"><path id="path" d="M70 220 Q300 20 520 120 T730 230" fill="none" stroke="#ff8a3d" stroke-width="3" stroke-dasharray="8 8"/>
+<g id="stops"></g>
+<text x="20" y="250" font-size="13">🏙️ Москва, Митинская 20</text><text x="660" y="262" font-size="14">🏝️ Чангу</text>
+<text id="bird" text-anchor="middle">🕊️</text></svg></div>
+<div class="card"><h3>📖 Дневник пути (новый день — новая запись)</h3><div id="log"></div></div>
+</div></main>
+<div id="toast"></div>
+<script>
+for(let i=0;i<5;i++){const c=document.createElement('div');c.className='cloud';c.textContent='☁️';c.style.top=(5+i*17)+'vh';c.style.animationDuration=(40+i*12)+'s';c.style.animationDelay=(-i*9)+'s';document.body.prepend(c)}
+const H=3600e3;
+const DB={
+"GOLUB-001":{bird:"Гоша",from:"Москва, ул. Митинская, 20",km:10500,speed:70,sent:Date.parse('2026-12-19T19:44:00+03:00'),eta:Date.parse('2027-02-27T12:00:00+03:00'),msg:"Пельмени Мираторг, 700 г",cargo:true},
+"GOLUB-002":{bird:"Сизарь",from:"Дубай",km:6900,speed:75,sent:Date.now()-80*H,msg:"Посылка с кофе"},
+"GOLUB-003":{bird:"Белка",from:"Сингапур",km:1700,speed:80,sent:Date.now()-20.5*H,msg:"Открытка (почти у цели!)"}};
+const EVS=[[0,"Пельмени (700 г) упакованы и привязаны к голубю 🥟"],[.02,"Взлёт! Крылья в порядке 🚀"],[.2,"Пролёт над горами 🏔️"],[.4,"Привал: голубь ест зерно, пельмени ждут 🌾"],[.6,"Над океаном 🌊"],[.8,"Встречный ветер, но голубь держится 💨"],[.95,"Видны пальмы Бали 🌴"],[1,"Пельмени доставлены: Daha Unit 12, Чангу 🎉 (сварить, не размораживая)"]];
+let timer,shown=0,done=false;
+
+const WP=[["Москва",0],["Рязань",180],["Волгоград",910],["Астрахань",1250],["Атырау",1500],["Нукус",2500],["Ташкент",3100],["Душанбе",3500],["Кабул",3900],["Дели",4600],["Варанаси",5300],["Калькутта",5900],["Янгон",6800],["Бангкок",7500],["Куала-Лумпур",8600],["Сингапур",9000],["Джакарта",9900],["Сурабая",10300],["Бали, Чангу",10500]];
+const WX=["ясно ☀️","облачно ☁️","попутный ветер 🍃","лёгкий дождь 🌦️","туман 🌫️","встречный ветер 💨","красивый закат 🌅","морозное утро ❄️","жарко 🔥"];
+const NOTE=["Голубь нашёл крошки печенья и воспрял духом 🍪","Пельмени в порядке, голубь проверил 🥟","Голубь передаёт привет Елене 💌","Встретил местных голубей, обменялся новостями 🐦","Голубь замечтался и пролетел лишних 3 км","Отдохнул на проводах, пересчитал облака ☁️","Голубь напевает что-то романтичное 🎶","Сегодня летел особенно бодро 💪","Подкрепился зерном и полетел дальше 🌾","Елена, голубь помнит о вас 🌹"];
+function locAt(km){let i=0;while(i<WP.length-2&&WP[i+1][1]<=km)i++;const A=WP[i],B=WP[i+1];const near=(km-A[1])<(B[1]-km)?A[0]:B[0];return km<=0?"старт: "+WP[0][0]:km>=10500?WP[WP.length-1][0]:(Math.abs(km-A[1])<60?"в "+A[0]:"между «"+A[0]+"» и «"+B[0]+"», ближе к "+near)}
+let lastKey="";
+function renderDays(d,total,p){
+ const days=Math.floor((Date.now()-d.sent)/(24*H));const key=d.sent+"_"+days+"_"+(p>=1);
+ if(key===lastKey)return;const first=lastKey==="";lastKey=key;
+ const maxDay=Math.min(days,Math.ceil(total/(24*H)));let out="";
+ for(let n=maxDay;n>=0;n--){
+  const t=Math.min(d.sent+n*24*H,d.sent+total),km=Math.round(d.km*(t-d.sent)/total),prev=Math.round(d.km*Math.max(t-24*H-d.sent,0)/total);
+  const dt=new Date(t).toLocaleDateString('ru',{day:'numeric',month:'long'});
+  const seed=(n*7+d.km)%97,wx=WX[seed%WX.length],nt=n==0?"Старт! Пельмени привязаны, голубь взлетел 🚀":(t>=d.sent+total?"Доставлено! Daha Unit 12, Чангу. Елена, встречайте 🎉":NOTE[(seed*3)%NOTE.length]);
+  out+='<div class="ev'+(n==maxDay?' new':'')+'"><b>День '+(n+1)+' · '+dt+'</b><br>📍 '+locAt(km)+' · пройдено '+km+' км (+'+(km-prev)+' за сутки)<br>🌤️ '+wx+'<br>'+nt+'</div>'}
+ document.getElementById('log').innerHTML=out;
+ const km=Math.round(d.km*p);document.getElementById('where').textContent='Сейчас: '+locAt(km);
+ if(!first&&days>0)toast('Новый день пути: '+locAt(km));
+}
+function pick(c){document.getElementById('code').value=c;track()}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),3000)}
+function confetti(){for(let i=0;i<40;i++){const c=document.createElement('div');c.className='conf';c.textContent=['🎉','🎊','🌺','🕊️'][i%4];c.style.left=Math.random()*100+'vw';c.style.animationDelay=Math.random()*1.5+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),5000)}}
+function track(){
+ const c=document.getElementById('code').value.trim().toUpperCase(),d=DB[c];
+ if(!d){toast('Трек не найден. Голубь, видимо, потерялся 🐦');return}
+ document.getElementById('res').style.display='block';
+ document.getElementById('title').textContent=c+' · «'+d.bird+'»';document.getElementById('route').innerHTML='📦 <b>Отправление:</b> '+d.from+'<br>🥟 <b>Груз:</b> '+d.msg+'<br>👩 <b>Получатель:</b> Елена Л.<br>📍 <b>Доставка:</b> Daha Unit 12, Чангу (Canggu), Бали, Индонезия';
+ const path=document.getElementById('path'),L=path.getTotalLength(),bird=document.getElementById('bird');
+ document.getElementById('stops').innerHTML=[.2,.4,.6,.8].map(f=>{const p=path.getPointAtLength(L*f);return '<circle cx="'+p.x+'" cy="'+p.y+'" r="5" fill="#2b4a6f"/>'}).join('');
+ clearInterval(timer);shown=0;done=false;lastKey='';document.getElementById('log').innerHTML='';
+ const total=d.eta?d.eta-d.sent:d.km/d.speed*H;
+ function upd(){
+  const p=Math.min((Date.now()-d.sent)/total,1),pt=path.getPointAtLength(L*p);
+  bird.setAttribute('x',pt.x);bird.setAttribute('y',pt.y-8);
+  document.getElementById('prog').style.width=p*100+'%';
+  const left=Math.max(total*(1-p),0);
+  document.getElementById('s1').textContent=Math.round(p*d.km);
+  document.getElementById('s2').textContent=Math.round((1-p)*d.km);
+  document.getElementById('s3').textContent=p>=1?'✅':Math.floor(left/H/24)+'д '+Math.floor(left/H%24)+'ч';document.getElementById('etad').textContent='🗓️ Ориентировочная дата прибытия: '+new Date(d.sent+total).toLocaleDateString('ru',{day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('s4').textContent=(d.km/(total/H)).toFixed(1);
+  document.getElementById('status').textContent=p>=1?'✅ Доставлено!':'🕊️ В пути: '+Math.round(p*100)+'%';
+  renderDays(d,total,p);
+  if(p>=1&&!done){done=true;confetti()}
+ }
+ upd();timer=setInterval(upd,1000);
+}
+track();
+</script></body></html>
