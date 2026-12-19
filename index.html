@@ -40,7 +40,7 @@ svg{width:100%;height:auto;border-radius:14px;background:linear-gradient(#a6dcff
 <main>
 <div class="card"><div class="row"><input id="code" value="GOLUB-001" placeholder="Номер трека">
 <button onclick="track()">Отследить 🔍</button></div>
-<div style="margin-top:8px"><span class="chip" onclick="pick('GOLUB-001')">GOLUB-001</span><span class="chip" onclick="pick('GOLUB-002')">GOLUB-002</span><span class="chip" onclick="pick('GOLUB-003')">GOLUB-003</span></div></div>
+</div>
 <div id="res" style="display:none">
 <div class="card"><h2 id="title"></h2>
 <div class="addr" id="route"></div>
@@ -57,9 +57,8 @@ svg{width:100%;height:auto;border-radius:14px;background:linear-gradient(#a6dcff
 for(let i=0;i<5;i++){const c=document.createElement('div');c.className='cloud';c.textContent='☁️';c.style.top=(5+i*17)+'vh';c.style.animationDuration=(40+i*12)+'s';c.style.animationDelay=(-i*9)+'s';document.body.prepend(c)}
 const H=3600e3;
 const DB={
-"GOLUB-001":{bird:"Гоша",from:"Москва, ул. Митинская, 20",km:10500,speed:70,sent:Date.parse('2026-12-19T19:44:00+03:00'),eta:Date.parse('2027-02-27T12:00:00+03:00'),msg:"Пельмени Мираторг, 700 г",cargo:true},
-"GOLUB-002":{bird:"Сизарь",from:"Дубай",km:6900,speed:75,sent:Date.now()-80*H,msg:"Посылка с кофе"},
-"GOLUB-003":{bird:"Белка",from:"Сингапур",km:1700,speed:80,sent:Date.now()-20.5*H,msg:"Открытка (почти у цели!)"}};
+"GOLUB-001":{bird:"Гоша",from:"Москва, ул. Митинская, 20",km:10500,speed:70,sent:Date.parse('2026-12-19T19:44:00+03:00'),eta:Date.parse('2027-02-27T12:00:00+03:00'),msg:"Пельмени Мираторг, 700 г",cargo:true}
+};
 const EVS=[[0,"Пельмени (700 г) упакованы и привязаны к голубю 🥟"],[.02,"Взлёт! Крылья в порядке 🚀"],[.2,"Пролёт над горами 🏔️"],[.4,"Привал: голубь ест зерно, пельмени ждут 🌾"],[.6,"Над океаном 🌊"],[.8,"Встречный ветер, но голубь держится 💨"],[.95,"Видны пальмы Бали 🌴"],[1,"Пельмени доставлены: Daha Unit 12, Чангу 🎉 (сварить, не размораживая)"]];
 let timer,shown=0,done=false;
 
