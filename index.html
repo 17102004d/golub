@@ -50,6 +50,7 @@ svg{width:100%;height:auto;border-radius:14px;background:linear-gradient(#a6dcff
 <div class="stats"><div class="stat"><b id="s1">0</b>км пройдено</div><div class="stat"><b id="s2">0</b>км осталось</div><div class="stat"><b id="s3">0</b>до прибытия</div><div class="stat"><b id="s4">0</b>км/ч</div></div>
 <div class="bar"><div id="prog"></div></div>
 <p id="where" style="font-size:18px;margin:10px 0 2px"></p>
+<p id="nextc" style="margin:4px 0;color:#2b4a6f"></p>
 <p id="etad" style="font-weight:600;color:#c0561a;margin:4px 0"></p>
 <p id="status" style="font-weight:600;margin:4px 0"></p></div>
 
@@ -78,7 +79,8 @@ svg{width:100%;height:auto;border-radius:14px;background:linear-gradient(#a6dcff
 for(let i=0;i<5;i++){const c=document.createElement('div');c.className='cloud';c.textContent='☁️';c.style.top=(5+i*17)+'vh';c.style.animationDuration=(40+i*12)+'s';c.style.animationDelay=(-i*9)+'s';document.body.prepend(c)}
 const H=3600e3,DAY=24*H;
 const DB={"GOLUB-001":{bird:"Гоша",from:"Москва, ул. Митинская, 20",km:10500,sent:Date.parse('2026-12-19T19:44:00+03:00'),eta:Date.parse('2027-02-27T12:00:00+03:00'),msg:"Пельмени Мираторг, 700 г"}};
-const WP=[["Москва",0],["Рязань",180],["Волгоград",910],["Астрахань",1250],["Атырау",1500],["Нукус",2500],["Ташкент",3100],["Душанбе",3500],["Кабул",3900],["Дели",4600],["Варанаси",5300],["Калькутта",5900],["Янгон",6800],["Бангкок",7500],["Куала-Лумпур",8600],["Сингапур",9000],["Джакарта",9900],["Сурабая",10300],["Бали, Чангу",10500]];
+const WP=[["Москва", 0], ["Рязань", 133], ["Тамбов", 309], ["Саратов", 545], ["Волгоград", 670], ["Элиста", 913], ["Астрахань", 1097], ["Атырау", 1384], ["Бейнеу", 1649], ["Актау", 1892], ["Нукус", 2459], ["Ургенч", 2540], ["Бухара", 2813], ["Самарканд", 2997], ["Душанбе", 3196], ["Термез", 3328], ["Мазари-Шариф", 3424], ["Кабул", 3660], ["Пешавар", 3844], ["Исламабад", 3954], ["Лахор", 4153], ["Амритсар", 4190], ["Дели", 4484], ["Агра", 4617], ["Лакхнау", 4860], ["Варанаси", 5066], ["Патна", 5235], ["Калькутта", 5589], ["Дакка", 5773], ["Читтагонг", 5957], ["Мандалай", 6399], ["Нейпьидо", 6642], ["Янгон", 6840], ["Мавламьяйн", 7061], ["Бангкок", 7319], ["Хуахин", 7466], ["Сураттхани", 7835], ["Хатъяй", 8070], ["Ипох", 8335], ["Куала-Лумпур", 8482], ["Малакка", 8593], ["Сингапур", 8762], ["Палембанг", 9204], ["Джакарта", 9580], ["Бандунг", 9675], ["Семаранг", 9940], ["Сурабая", 10147], ["Малан", 10213], ["Банюванги", 10382], ["Бали, Чангу", 10500]];
+const NOTES={"Москва": "Старт! Голубь размял крылья", "Рязань": "Тут растут знаменитые рязанские яблоки... и грибы с глазами", "Тамбов": "Голубь отдыхает у берега Цны", "Саратов": "Пролетел над Волгой и помахал мостом", "Волгоград": "Родина-мать помахала мечом, голубь отсалютовал", "Элиста": "Над калмыцкой степью, где ветер свободный", "Астрахань": "Арбузы и каспийская рыба, голубь облизнулся", "Атырау": "Граница Европы и Азии, голубь сменил континент", "Бейнеу": "Над пустынной степью, тихо и ровно", "Актау": "У Каспийского моря, голубь увидел верблюдов", "Нукус": "Над бескрайней пустыней Каракум, жарко", "Ургенч": "Пролетел над ханскими дворцами Хивы", "Бухара": "Синие купола, голубь залюбовался", "Самарканд": "Площадь Регистан, как в сказке", "Душанбе": "Над горами Памира, воздух звенит", "Термез": "Спустился к реке Амударья за водой", "Мазари-Шариф": "Над знаменитой Голубой мечетью", "Кабул": "Горы вокруг, голубь набрал высоту", "Пешавар": "Через Хайберский перевал, легендарное место", "Исламабад": "Зелёные холмы Маргаллы, красиво", "Лахор": "Сады и дворцы, голубь попробовал зерно", "Амритсар": "Золотой храм сияет, голубь зажмурился", "Дели": "Огромный город, голубь не потерялся", "Агра": "Над Тадж-Махалом, голубь вздохнул", "Лакхнау": "Вкуснейший кебаб пахнет даже в небе", "Варанаси": "На рассвете над священным Гангом", "Патна": "Над рекой Ганг, плавно и тихо", "Калькутта": "Жёлтые такси внизу, голубь поприветствовал", "Дакка": "Миллион рикш и один голубь", "Читтагонг": "Залив Бенгальский, пахнет морем", "Мандалай": "Золотые пагоды вокруг, голубь сияет", "Нейпьидо": "Широченные дороги, и все для голубя", "Янгон": "Шведагон блестит так, что слепит", "Мавламьяйн": "Над рисовыми полями, зелёный океан", "Бангкок": "Тук-туки, храмы и вкусный уличный рис", "Хуахин": "Королевский пляж, голубь искупался", "Сураттхани": "Пальмы и кокосы, голубь танцует", "Хатъяй": "Почти Малайзия, воздух стал влажным", "Ипох": "Над горами с пещерными храмами", "Куала-Лумпур": "Башни Петронас, голубь сфотографировался", "Малакка": "Старинный город, голубь выпил кокосовой воды", "Сингапур": "Город-сад, голубь в восторге от чистоты", "Палембанг": "Над экватором, голубь пересёк линию!", "Джакарта": "Огромный мегаполис, голубь в вихре жизни", "Бандунг": "Горы и чайные плантации", "Семаранг": "Над вулканами, дымок из кратеров", "Сурабая": "Голубь пролетел над портом и кораблями", "Малан": "Яблоки и прохладный горный воздух", "Банюванги": "Из ямы Иджен идёт голубой огонь", "Бали, Чангу": "Приземление! Пальмы, волны и Daha Unit 12"};
 const WX=["ясно ☀️","облачно ☁️","попутный ветер 🍃","лёгкий дождь 🌦️","туман 🌫️","красивый закат 🌅","морозное утро ❄️","тепло 🌤️"];
 const MOODS=["бодрый 💪","влюблённый 🥰","весёлый 😄","мечтательный ✨","гордый 😎","сонный, но довольный 😴","сияющий 🌟","голодный до приключений 🌾"];
 const INC=["Поймал попутный ветер и пролетел лишние 30 км 🍃","Нашёл тёплый поток воздуха и катался по нему час ☀️","Увидел радугу и пролетел прямо сквозь неё 🌈","Местные дети угостили голубя зерном 🌾","Над морем его сопровождали дельфины 🐬","Нашёл блестящую монетку на удачу 🪙","Встретил стаю голубей, и те устроили овации 👏","Любовался закатом и забыл про усталость 🌅","Пролетел над фестивалем воздушных змеев 🪁","Голубя заметили туристы и сделали ему фото 📸","Отдохнул на крыше, где пахло свежим хлебом 🥖","Его поприветствовал орёл, уважительно кивнул 🦅","Нашёл тихое озеро, умылся и стал ещё красивее 💧","Голубя похвалили за отличную форму 💯"];
@@ -91,7 +93,13 @@ function getBoost(){return parseFloat(sg('golub_boost')||'0')}
 let timer,done=false,cur=null,lastKey='';
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),3500)}
 function confetti(){for(let i=0;i<40;i++){const c=document.createElement('div');c.className='conf';c.textContent=['🎉','🎊','🌺','🕊️'][i%4];c.style.left=Math.random()*100+'vw';c.style.animationDelay=Math.random()*1.5+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),5000)}}
-function locAt(km){let i=0;while(i<WP.length-2&&WP[i+1][1]<=km)i++;const A=WP[i],B=WP[i+1];const near=(km-A[1])<(B[1]-km)?A[0]:B[0];return km<=0?"старт: "+WP[0][0]:km>=10500?WP[WP.length-1][0]:(Math.abs(km-A[1])<60?"в "+A[0]:"между «"+A[0]+"» и «"+B[0]+"», ближе к "+near)}
+function locAt(km){
+ if(km<=0)return "старт: "+WP[0][0];if(km>=10500)return WP[WP.length-1][0];
+ let i=0;while(i<WP.length-2&&WP[i+1][1]<=km)i++;const A=WP[i],B=WP[i+1];
+ if(km-A[1]<25)return "над городом "+A[0];if(B[1]-km<25)return "над городом "+B[0];
+ return "между «"+A[0]+"» и «"+B[0]+"»"}
+function nextCity(km){for(let i=0;i<WP.length;i++)if(WP[i][1]>km)return WP[i];return null}
+function passed(a,b){return WP.filter(w=>w[1]>a&&w[1]<=b&&w[1]>0).map(w=>w[0])}
 function totalOf(d){return Math.max((d.eta-d.sent)-getBoost(),3*DAY)}
 function buildWardrobe(){const cur=parseInt(sg('golub_outfit')||'0');document.getElementById('wardrobe').innerHTML=OUT.map((o,i)=>'<span class="opt'+(i==cur?' sel':'')+'" title="'+o[1]+'" onclick="setOutfit('+i+')">'+(o[0]||'🚫')+'</span>').join('')+'<p style="margin:8px 0 0;color:#667">Сейчас: '+OUT[cur][1]+'</p>';document.getElementById('acc').textContent=OUT[cur][0]}
 function setOutfit(i){ss('golub_outfit',i);buildWardrobe();toast('Голубь примерил: '+OUT[i][1]+' 😎')}
@@ -131,6 +139,7 @@ function renderDays(d,total,p){
   const ds=m0+n*DAY,te=Math.min(ds+DAY,Date.now(),endT),km=kmAt(te),prev=kmAt(Math.max(ds,d.sent));
   const dt=new Date(ds).toLocaleDateString('ru',{day:'numeric',month:'long'});
   const seed=(n*7+3)%97;
+  const pc=passed(prev,km),nn=pc.length?NOTES[pc[pc.length-1]]:'';
   let body;
   if(n==0)body='Старт! Пельмени привязаны, голубь взлетел 🚀<br>💌 «'+COMP[0]+'»';
   else body='Настроение: '+MOODS[(seed+n)%MOODS.length]+'<br>'+INC[(n*5+2)%INC.length]+'<br>💌 «'+COMP[n%COMP.length]+'»';
@@ -149,7 +158,10 @@ function upd(d){
  document.getElementById('s2').textContent=Math.round((1-p)*d.km);
  document.getElementById('s3').textContent=p>=1?'✅':Math.floor(left/DAY)+'д '+Math.floor(left/H%24)+'ч';
  document.getElementById('s4').textContent=(d.km/(total/H)).toFixed(1);
- document.getElementById('where').textContent='Сейчас: '+locAt(Math.round(d.km*p));
+ const kmN=Math.round(d.km*p),nx=nextCity(kmN);
+ document.getElementById('where').textContent='Сейчас: '+locAt(kmN);
+ document.getElementById('nextc').textContent=nx?'➡️ Следующий город: '+nx[0]+' через '+(nx[1]-kmN)+' км · пройдено городов: '+WP.filter(w=>w[1]<=kmN).length+' из '+WP.length:'🏝️ Все города пройдены!';
+ WP.slice(1,-1).forEach((w,i)=>{const e=document.getElementById('cd'+(i+1));if(e)e.setAttribute('fill',w[1]<=kmN?'#ff8a3d':'#9fb3c8')});
  document.getElementById('etad').textContent='🗓️ Ориентировочная дата прибытия: '+new Date(d.sent+total).toLocaleDateString('ru',{day:'numeric',month:'long',year:'numeric'});
  document.getElementById('status').textContent=p>=1?'✅ Доставлено!':'🕊️ В пути: '+Math.round(p*100)+'%';
  const cd=calDay(d);
@@ -165,7 +177,7 @@ function track(){
  document.getElementById('title').textContent=c+' · «'+d.bird+'»';
  document.getElementById('route').innerHTML='📦 <b>Отправление:</b> '+d.from+'<br>🥟 <b>Груз:</b> '+d.msg+'<br>👩 <b>Получатель:</b> Елена Л.<br>📍 <b>Доставка:</b> Daha Unit 12, Чангу (Canggu), Бали, Индонезия';
  const path=document.getElementById('path'),L=path.getTotalLength();
- document.getElementById('stops').innerHTML=[.2,.4,.6,.8].map(f=>{const q=path.getPointAtLength(L*f);return '<circle cx="'+q.x+'" cy="'+q.y+'" r="5" fill="#2b4a6f"/>'}).join('');
+ document.getElementById('stops').innerHTML=WP.slice(1,-1).map((w,i)=>{const q=path.getPointAtLength(L*w[1]/10500);return '<circle id="cd'+(i+1)+'" cx="'+q.x+'" cy="'+q.y+'" r="3.5" fill="#9fb3c8"/>'}).join('');
  clearInterval(timer);done=false;lastKey='';buildWardrobe();updBoostUi();updLuck();upd(d);timer=setInterval(()=>upd(d),1000);
 }
 track();
