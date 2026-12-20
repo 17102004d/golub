@@ -39,8 +39,36 @@ svg{width:100%;height:auto;border-radius:14px;background:linear-gradient(#a6dcff
 #toast.on{opacity:1}
 .conf{position:fixed;top:-20px;font-size:26px;animation:fall 3s linear forwards;z-index:8;pointer-events:none}
 @keyframes fall{to{top:105vh;transform:rotate(360deg)}}
+
+#sky{position:fixed;top:10px;right:14px;font-size:44px;z-index:2;pointer-events:none;transition:.6s}
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.5s}
+#stars i{position:absolute;width:3px;height:3px;background:#fff;border-radius:50%;animation:tw 2s ease-in-out infinite alternate}
+@keyframes tw{to{opacity:.2}}
+body{transition:background 1.5s}
+body.sunset{background:linear-gradient(180deg,#ff9a6b,#ffc79a 45%,#ffe9c7)}
+body.sunset svg{background:linear-gradient(#ffb48a,#ffe6c9)}
+body.night{background:linear-gradient(180deg,#0b1030,#1b2a5c 55%,#3a3f7a);color:#eef}
+body.night #stars{opacity:1}
+body.night .cloud{opacity:.15}
+body.night .card{background:#1c2547e6;color:#eef}
+body.night .stat{background:#2a3566}
+body.night .ev{background:#26305c}
+body.night .ev.new{background:#4a3a5c}
+body.night .msg{background:linear-gradient(135deg,#3a3566,#2c3b6b)}
+body.night .opt{background:#2a3566}
+body.night .opt.sel{background:#5a4a3a}
+body.night svg{background:linear-gradient(#10183f,#2c3a78)}
+body.night svg text{fill:#eef}
+body.night .bar{background:#2a3566}
+body.night #etad{color:#ffb070!important}
+body.night #nextc,body.night p{color:#dde!important}
+body.night input{background:#2a3566;color:#fff;border-color:#4a5a9a}
+#gc{width:100%;max-width:360px;display:block;margin:10px auto;border-radius:14px;background:linear-gradient(#bfe6ff,#fff4d6);touch-action:none}
+body.night #gc{background:linear-gradient(#1a2352,#3a3f7a)}
+.tbtn{position:absolute;top:10px;left:10px;padding:8px 12px;font-size:14px}
 </style></head><body>
-<header><h1><span>🕊️</span> Голубиная почта <span>🌴</span></h1><p>Доставка на Бали на крыльях</p></header>
+<div id="stars"></div><div id="sky">☀️</div>
+<header><button class="tbtn" id="tbtn" onclick="cycleTheme()">🌓 Авто</button><h1><span>🕊️</span> Голубиная почта <span>🌴</span></h1><p>Доставка на Бали на крыльях</p></header>
 <main>
 <div class="card"><div class="row"><input id="code" value="GOLUB-001" placeholder="Номер трека">
 <button onclick="track()">Отследить 🔍</button></div></div>
@@ -72,6 +100,11 @@ svg{width:100%;height:auto;border-radius:14px;background:linear-gradient(#a6dcff
 <p id="luckInfo" style="margin:8px 0 0;color:#667"></p>
 <p id="boostInfo" style="margin:10px 0 0;font-weight:600"></p></div>
 
+<div class="card"><h3 style="margin-top:0">🌾 Мини-игра: лови зёрна</h3>
+<p style="margin:0 0 6px">20 секунд. Двигай голубя пальцем или мышкой (на компьютере ещё стрелками). 🌾 +1, 🍞 +2, 🌽 +3. За 10 очков голубь ускоряется на 1 ч, за 25 на 2 ч, за 40 на 3 ч (награда раз в сутки).</p>
+<canvas id="gc" width="320" height="420"></canvas>
+<div class="row" style="justify-content:center"><button id="gbtn" onclick="startGame()">▶️ Играть</button></div>
+<p id="ginfo" style="text-align:center;margin:8px 0 0;font-weight:600"></p></div>
 <div class="card"><h3 style="margin-top:0">📖 Дневник пути</h3><div id="log"></div></div>
 </div></main>
 <div id="toast"></div>
@@ -163,6 +196,7 @@ function upd(d){
  document.getElementById('nextc').textContent=nx?'➡️ Следующий город: '+nx[0]+' через '+(nx[1]-kmN)+' км · пройдено городов: '+WP.filter(w=>w[1]<=kmN).length+' из '+WP.length:'🏝️ Все города пройдены!';
  WP.slice(1,-1).forEach((w,i)=>{const e=document.getElementById('cd'+(i+1));if(e)e.setAttribute('fill',w[1]<=kmN?'#ff8a3d':'#9fb3c8')});
  document.getElementById('etad').textContent='🗓️ Ориентировочная дата прибытия: '+new Date(d.sent+total).toLocaleDateString('ru',{day:'numeric',month:'long',year:'numeric'});
+ document.getElementById('where').textContent+=' · у голубя сейчас ~'+birdClock(d)+' ⏰';
  document.getElementById('status').textContent=p>=1?'✅ Доставлено!':'🕊️ В пути: '+Math.round(p*100)+'%';
  const cd=calDay(d);
  document.getElementById('comp').textContent='«'+COMP[cd%COMP.length]+'»';
@@ -180,5 +214,48 @@ function track(){
  document.getElementById('stops').innerHTML=WP.slice(1,-1).map((w,i)=>{const q=path.getPointAtLength(L*w[1]/10500);return '<circle id="cd'+(i+1)+'" cx="'+q.x+'" cy="'+q.y+'" r="3.5" fill="#9fb3c8"/>'}).join('');
  clearInterval(timer);done=false;lastKey='';buildWardrobe();updBoostUi();updLuck();upd(d);timer=setInterval(()=>upd(d),1000);
 }
+
+/* ---- тема ---- */
+(function(){const st=document.getElementById('stars');for(let i=0;i<60;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.top=Math.random()*70+'%';e.style.animationDelay=Math.random()*2+'s';st.appendChild(e)}})();
+const MODES=['auto','day','sunset','night'],MN={auto:'🌓 Авто',day:'☀️ День',sunset:'🌅 Закат',night:'🌙 Ночь'};
+function phase(){const h=new Date().getHours();return h>=21||h<5?'night':h<8?'sunset':h<18?'day':'sunset'}
+function applyTheme(){
+ const m=sg('golub_theme')||'auto',ph=m=='auto'?phase():m;
+ document.body.classList.remove('night','sunset');if(ph!='day')document.body.classList.add(ph);
+ document.getElementById('sky').textContent=ph=='night'?'🌙':ph=='sunset'?'🌇':'☀️';
+ document.getElementById('tbtn').textContent=MN[m]}
+function cycleTheme(){const m=sg('golub_theme')||'auto';ss('golub_theme',MODES[(MODES.indexOf(m)+1)%4]);applyTheme()}
+applyTheme();setInterval(applyTheme,60000);
+function birdClock(d){const p=Math.min((Date.now()-d.sent)/totalOf(d),1),off=3+5*p,t=new Date(Date.now()+new Date().getTimezoneOffset()*60000+off*H);return String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')}
+/* ---- игра ---- */
+let G=null;
+function startGame(){
+ if(G)return;const c=document.getElementById('gc'),x=c.getContext('2d'),W=320,Hh=420;
+ G={px:W/2,items:[],score:0,left:20,sp:0,last:performance.now(),dir:0};
+ document.getElementById('gbtn').disabled=true;document.getElementById('ginfo').textContent='';
+ const rect=()=>c.getBoundingClientRect();
+ c.onpointermove=c.onpointerdown=e=>{const r=rect();G.px=Math.max(25,Math.min(W-25,(e.clientX-r.left)*W/r.width))};
+ window.onkeydown=e=>{if(!G)return;if(e.key=='ArrowLeft')G.px=Math.max(25,G.px-22);if(e.key=='ArrowRight')G.px=Math.min(W-25,G.px+22)};
+ const acc=OUT[parseInt(sg('golub_outfit')||'0')][0];
+ function loop(now){
+  if(!G)return;const dt=Math.min((now-G.last)/1000,.05);G.last=now;G.left-=dt;G.sp-=dt;
+  if(G.sp<=0){G.sp=.45;const r=Math.random(),t=r<.12?['🌽',3]:r<.35?['🍞',2]:['🌾',1];G.items.push({x:20+Math.random()*(W-40),y:-20,v:110+Math.random()*80+(20-G.left)*5,e:t[0],p:t[1]})}
+  x.clearRect(0,0,W,Hh);x.textAlign='center';
+  for(const it of G.items){it.y+=it.v*dt;x.font='28px serif';x.fillText(it.e,it.x,it.y);
+   if(!it.dead&&it.y>Hh-62&&it.y<Hh-10&&Math.abs(it.x-G.px)<34){it.dead=true;G.score+=it.p}}
+  G.items=G.items.filter(i=>!i.dead&&i.y<Hh+30);
+  x.font='42px serif';x.fillText('🕊️',G.px,Hh-18);if(acc){x.font='26px serif';x.fillText(acc,G.px,Hh-50)}
+  x.fillStyle='#223';x.font='bold 18px sans-serif';x.textAlign='left';x.fillText('Очки: '+G.score,10,24);x.textAlign='right';x.fillText('⏱ '+Math.max(0,Math.ceil(G.left)),W-10,24);
+  if(G.left<=0){endGame();return}
+  requestAnimationFrame(loop)}
+ requestAnimationFrame(loop)}
+function endGame(){
+ const sc=G.score;G=null;document.getElementById('gbtn').disabled=false;document.getElementById('gbtn').textContent='🔁 Ещё раз';
+ const best=Math.max(sc,parseInt(sg('golub_best')||'0'));ss('golub_best',best);
+ const hrs=sc>=40?3:sc>=25?2:sc>=10?1:0,t=today();let msg='Очки: '+sc+' · рекорд: '+best;
+ if(hrs>0&&sg('golub_game')!==t){ss('golub_game',t);ss('golub_boost',getBoost()+hrs*H);lastKey='';updBoostUi();if(cur)upd(cur);msg+=' · голубь ускорен на '+hrs+' ч 🚀';if(sc>=40)confetti()}
+ else if(hrs>0)msg+=' · награда за сегодня уже получена, играй ради рекорда 🏆';
+ else msg+=' · наберите хотя бы 10 очков для награды';
+ document.getElementById('ginfo').textContent=msg;toast(msg)}
 track();
 </script></body></html>
