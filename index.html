@@ -67,6 +67,8 @@ svg{width:100%;height:auto;border-radius:14px;background:linear-gradient(#a6dcff
 <div class="card"><h3 style="margin-top:0">⚡ Ускорить голубя</h3>
 <p style="margin:0 0 10px">Раз в сутки можно покормить голубя и погладить его. Он будет лететь быстрее и прилетит раньше.</p>
 <div class="row"><button id="feedBtn" onclick="boost('feed')">🌾 Покормить (−3 ч)</button><button id="petBtn" onclick="boost('pet')">🤗 Погладить (−1 ч)</button></div>
+<div class="row" style="margin-top:10px"><button id="luckBtn" style="background:linear-gradient(135deg,#27ae60,#f1c40f)" onclick="lucky()">🍀 Рискнуть: шанс 0,001% на +1000 км</button></div>
+<p id="luckInfo" style="margin:8px 0 0;color:#667"></p>
 <p id="boostInfo" style="margin:10px 0 0;font-weight:600"></p></div>
 
 <div class="card"><h3 style="margin-top:0">📖 Дневник пути</h3><div id="log"></div></div>
@@ -80,7 +82,7 @@ const WP=[["Москва",0],["Рязань",180],["Волгоград",910],["�
 const WX=["ясно ☀️","облачно ☁️","попутный ветер 🍃","лёгкий дождь 🌦️","туман 🌫️","красивый закат 🌅","морозное утро ❄️","тепло 🌤️"];
 const MOODS=["бодрый 💪","влюблённый 🥰","весёлый 😄","мечтательный ✨","гордый 😎","сонный, но довольный 😴","сияющий 🌟","голодный до приключений 🌾"];
 const INC=["Поймал попутный ветер и пролетел лишние 30 км 🍃","Нашёл тёплый поток воздуха и катался по нему час ☀️","Увидел радугу и пролетел прямо сквозь неё 🌈","Местные дети угостили голубя зерном 🌾","Над морем его сопровождали дельфины 🐬","Нашёл блестящую монетку на удачу 🪙","Встретил стаю голубей, и те устроили овации 👏","Любовался закатом и забыл про усталость 🌅","Пролетел над фестивалем воздушных змеев 🪁","Голубя заметили туристы и сделали ему фото 📸","Отдохнул на крыше, где пахло свежим хлебом 🥖","Его поприветствовал орёл, уважительно кивнул 🦅","Нашёл тихое озеро, умылся и стал ещё красивее 💧","Голубя похвалили за отличную форму 💯"];
-const COMP=["Ты очень красивая 🌸","С тобой всегда светло ☀️","У тебя замечательная улыбка 😊","Ты умеешь делать дни теплее","Ты классная, и голубь это знает","Ты невероятно милая 💕","У тебя отличный вкус","Ты делаешь мир лучше 🌍","Ты — приятный сюрприз каждого дня 🎁","Ты умная и яркая ✨","Ты лучшая, и голубь согласен","Рядом с тобой хочется улыбаться","Ты прекрасна, как Бали 🌴","Ты заслуживаешь самых вкусных пельменей 🥟","Ты вдохновляешь даже голубей"];
+const COMP=["Ты очень красивая 🌸", "С тобой всегда светло ☀️", "У тебя замечательная улыбка 😊", "Ты умеешь делать дни теплее", "Ты классная, и голубь это знает", "Ты невероятно милая 💕", "У тебя отличный вкус", "Ты делаешь мир лучше 🌍", "Ты — приятный сюрприз каждого дня 🎁", "Ты умная и яркая ✨", "Рядом с тобой хочется улыбаться", "Ты прекрасна, как Бали 🌴", "Ты заслуживаешь самых вкусных пельменей 🥟", "Ты вдохновляешь даже голубей", "У тебя добрые глаза 💫", "Ты — настоящее солнышко 🌞", "Твой смех лучше любой песни 🎶", "Ты умеешь быть особенной", "Голубь гордится знакомством с тобой", "Ты очень стильная 👗", "С тобой любое утро хорошее ☕", "Ты — как тёплый плед в холод 🧣", "Ты красивее заката 🌅", "Ты умеешь удивлять", "У тебя чудесное чувство юмора 😄", "Ты очень заботливая 🤍", "Ты — редкая находка", "От тебя на душе спокойно", "Ты сильная и нежная одновременно", "У тебя замечательная энергия ⚡", "Ты украшаешь любой день", "Ты делаешь людей счастливее", "У тебя прекрасная душа", "Ты — лучший повод долететь 🕊️", "Ты очаровательна 💐", "Ты умеешь радоваться мелочам", "Ты светишься изнутри ✨", "С тобой интересно обо всём", "Ты — как лето посреди зимы 🌺", "Ты просто чудо", "Ты красиво думаешь", "Ты очень притягательная", "Ты — самый приятный адрес доставки 📮", "Голубь сделал бы ради тебя лишний круг", "Ты как чашка какао в метель 🍫", "Ты умеешь быть рядом", "У тебя волшебная улыбка 🪄", "Ты — отличная компания", "Ты стоишь каждого километра", "Ты — причина, по которой голубь спешит", "Ты очень тёплая 🔥", "С тобой легко и радостно", "Ты — мечта любого почтальона 📬", "Ты симпатичнее всех облаков ☁️", "Ты умеешь делать красиво", "Ты самая приятная новость дня", "У тебя классный характер", "Ты — маленький праздник 🎉", "Ты делаешь жизнь ярче 🌈", "Тебя хочется радовать", "Ты — настоящая находка для голубя", "Ты достойна лучших сюрпризов 🎀", "Ты приносишь удачу 🍀", "У тебя милейший взгляд", "Ты — счастье на двух ногах", "Голубь уже скучает по твоей улыбке", "Ты почти у цели, как и голубь 🏝️", "Ты — лучший финал маршрута 🎯", "Ты — самая главная получательница 💌"];
 const OUT=[["","без наряда"],["🎅","новогодняя шапка"],["👑","корона"],["🎩","цилиндр"],["🕶️","очки"],["🎀","бантик"],["🌺","цветок"],["🧢","кепка"],["🤠","ковбойская шляпа"]];
 function sg(k,v){try{return localStorage.getItem(k)}catch(e){return v}}
 function ss(k,v){try{localStorage.setItem(k,v)}catch(e){}}
@@ -105,21 +107,37 @@ function updBoostUi(){
  document.getElementById('feedBtn').textContent=f?'🌾 Сегодня покормлен ✅':'🌾 Покормить (−3 ч)';
  document.getElementById('petBtn').textContent=p?'🤗 Сегодня поглажен ✅':'🤗 Погладить (−1 ч)';
  const h=Math.round(b/H);document.getElementById('boostInfo').textContent=h>0?'Голубь уже ускорен на '+(h>=24?Math.floor(h/24)+' д ':'')+(h%24)+' ч ⚡':'Пока без ускорения';}
+function rnd(){try{return crypto.getRandomValues(new Uint32Array(1))[0]/4294967296}catch(e){return Math.random()}}
+const FAIL=["Не повезло, но голубь всё равно молодец 🕊️","Мимо! Голубь сочувственно курлыкнул","Удача пока в отпуске 🏖️","Почти! (нет, совсем не почти)","Голубь верит в тебя, попробуй ещё 🍀","Чудо отложено на потом ✨"];
+function updLuck(){const n=parseInt(sg('golub_tries')||'0'),w=parseInt(sg('golub_wins')||'0');const e=document.getElementById('luckInfo');if(e)e.textContent='Попыток: '+n+(w?' · Джекпотов: '+w+' 🎰':'')}
+function lucky(){
+ if(!cur)return;
+ const n=parseInt(sg('golub_tries')||'0')+1;ss('golub_tries',n);
+ if(rnd()<0.00001){
+  const w=parseInt(sg('golub_wins')||'0')+1;ss('golub_wins',w);
+  ss('golub_boost',getBoost()+1000/cur.km*(cur.eta-cur.sent));
+  lastKey='';confetti();toast('ДЖЕКПОТ! Голубь пролетел сразу +1000 км 🎰🚀');upd(cur)
+ }else toast(FAIL[n%FAIL.length]);
+ updLuck()}
+function mid(t){const x=new Date(t);return new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime()}
+function calDay(d){return Math.round((mid(Date.now())-mid(d.sent))/DAY)}
 function renderDays(d,total,p){
- const days=Math.floor((Date.now()-d.sent)/DAY);const key=d.sent+"_"+days+"_"+(p>=1)+"_"+getBoost();
+ const cd=calDay(d),endT=d.sent+total,lastD=Math.round((mid(endT)-mid(d.sent))/DAY),maxDay=Math.min(cd,lastD);
+ const key=d.sent+"_"+cd+"_"+(p>=1)+"_"+getBoost();
  if(key===lastKey)return;const first=lastKey==="";lastKey=key;
- const maxDay=Math.min(days,Math.floor(total/DAY));let out="";
+ const m0=mid(d.sent);let out="";
+ const kmAt=t=>Math.round(d.km*Math.min(Math.max(t-d.sent,0),total)/total);
  for(let n=maxDay;n>=0;n--){
-  const t=Math.min(d.sent+n*DAY,d.sent+total),km=Math.round(d.km*(t-d.sent)/total),prev=Math.round(d.km*Math.max(t-DAY-d.sent,0)/total);
-  const dt=new Date(t).toLocaleDateString('ru',{day:'numeric',month:'long'});
+  const ds=m0+n*DAY,te=Math.min(ds+DAY,Date.now(),endT),km=kmAt(te),prev=kmAt(Math.max(ds,d.sent));
+  const dt=new Date(ds).toLocaleDateString('ru',{day:'numeric',month:'long'});
   const seed=(n*7+3)%97;
   let body;
-  if(n==0)body='Старт! Пельмени привязаны, голубь взлетел 🚀';
-  else body='Настроение: '+MOODS[(seed+n)%MOODS.length]+'<br>'+INC[(n*5+2)%INC.length]+'<br>💌 «'+COMP[(n*3+1)%COMP.length]+'»';
+  if(n==0)body='Старт! Пельмени привязаны, голубь взлетел 🚀<br>💌 «'+COMP[0]+'»';
+  else body='Настроение: '+MOODS[(seed+n)%MOODS.length]+'<br>'+INC[(n*5+2)%INC.length]+'<br>💌 «'+COMP[n%COMP.length]+'»';
   out+='<div class="ev'+(n==maxDay?' new':'')+'"><b>День '+(n+1)+' · '+dt+'</b><br>📍 '+locAt(km)+' · '+km+' км (+'+(km-prev)+' за сутки)<br>🌤️ '+WX[seed%WX.length]+'<br>'+body+'</div>'}
  if(p>=1)out='<div class="ev new"><b>🎉 Доставлено!</b><br>Daha Unit 12, Чангу. Елена, встречайте!</div>'+out;
  document.getElementById('log').innerHTML=out;
- if(!first&&days>0)toast('Новый день пути: '+locAt(Math.round(d.km*p)));
+ if(!first&&cd>0)toast('Новый день пути: '+locAt(Math.round(d.km*p)));
 }
 function upd(d){
  const path=document.getElementById('path'),L=path.getTotalLength(),total=totalOf(d);
@@ -134,9 +152,9 @@ function upd(d){
  document.getElementById('where').textContent='Сейчас: '+locAt(Math.round(d.km*p));
  document.getElementById('etad').textContent='🗓️ Ориентировочная дата прибытия: '+new Date(d.sent+total).toLocaleDateString('ru',{day:'numeric',month:'long',year:'numeric'});
  document.getElementById('status').textContent=p>=1?'✅ Доставлено!':'🕊️ В пути: '+Math.round(p*100)+'%';
- const days=Math.floor((Date.now()-d.sent)/DAY);
- document.getElementById('comp').textContent='«'+COMP[(days*3+1)%COMP.length]+'»';
- document.getElementById('mood').textContent=days==0?'взволнованный перед стартом 🚀':MOODS[(days*7+3+days)%MOODS.length];
+ const cd=calDay(d);
+ document.getElementById('comp').textContent='«'+COMP[cd%COMP.length]+'»';
+ document.getElementById('mood').textContent=cd==0?'взволнованный перед стартом 🚀':MOODS[((cd*7+3)%97+cd)%MOODS.length];
  renderDays(d,total,p);
  if(p>=1&&!done){done=true;confetti()}
 }
@@ -148,7 +166,7 @@ function track(){
  document.getElementById('route').innerHTML='📦 <b>Отправление:</b> '+d.from+'<br>🥟 <b>Груз:</b> '+d.msg+'<br>👩 <b>Получатель:</b> Елена Л.<br>📍 <b>Доставка:</b> Daha Unit 12, Чангу (Canggu), Бали, Индонезия';
  const path=document.getElementById('path'),L=path.getTotalLength();
  document.getElementById('stops').innerHTML=[.2,.4,.6,.8].map(f=>{const q=path.getPointAtLength(L*f);return '<circle cx="'+q.x+'" cy="'+q.y+'" r="5" fill="#2b4a6f"/>'}).join('');
- clearInterval(timer);done=false;lastKey='';buildWardrobe();updBoostUi();upd(d);timer=setInterval(()=>upd(d),1000);
+ clearInterval(timer);done=false;lastKey='';buildWardrobe();updBoostUi();updLuck();upd(d);timer=setInterval(()=>upd(d),1000);
 }
 track();
 </script></body></html>
