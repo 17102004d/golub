@@ -187,6 +187,13 @@ input{font-size:17px}
 .m3goals{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
 .gchip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 6px;border-radius:99px;background:var(--glass2);border:1px solid var(--edge);font-weight:800;font-size:17px}
 .gchip img{width:30px;height:30px}.gchip.done{background:rgba(60,220,140,.35);border-color:#7dffc0}
+
+#qta{width:100%;min-height:90px;padding:12px;border-radius:18px;border:1px solid var(--edge);background:var(--glass2);color:var(--txt);font:inherit;font-size:17px;resize:vertical;margin-top:10px}
+#qta::placeholder{color:inherit;opacity:.55}
+.qopts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.qopts span{padding:8px 14px;border-radius:99px;background:var(--glass2);border:1px solid var(--edge);font-weight:700;cursor:pointer}
+.qopts span:active{transform:scale(.94)}
+.qq{font-size:20px;font-weight:800;line-height:1.35}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-grain" viewBox="0 0 24 24"><path d="M12 22V9M12 8c-1.5-1-1.5-3 0-5 1.5 2 1.5 4 0 5zM12 13c-3 0-4-3-4-5 3 0 4 2 4 5zm0 0c3 0 4-3 4-5-3 0-4 2-4 5zM12 18c-3 0-4-3-4-5 3 0 4 2 4 5zm0 0c3 0 4-3 4-5-3 0-4 2-4 5z"/></symbol>
@@ -223,6 +230,7 @@ input{font-size:17px}
 <div class="card"><h3 style="margin-top:0"><svg class="ic"><use href="#i-heart"/></svg>Голубь шепчет Елене</h3><div class="msg" id="comp"></div>
 <p style="margin:10px 0 0;text-align:center;color:#667">Настроение голубя сегодня: <b id="mood"></b></p></div>
 
+<div class="card" id="c-q"><h3 style="margin-top:0"><svg class="ic"><use href="#i-heart"/></svg>Вопрос от голубя</h3><div id="qbody"></div></div>
 <div class="card"><h3 style="margin-top:0">Гардероб голубя</h3>
 <div id="wardrobe"></div></div>
 
@@ -334,6 +342,7 @@ function upd(d){
  document.getElementById('where').textContent+=' · у голубя сейчас ~'+birdClock(d)+'';
  document.getElementById('status').textContent=p>=1?'Доставлено!':'В пути: '+Math.round(p*100)+'%';
  const cd=calDay(d);
+ if(qDay!==qKey(d))renderQ(d);
  document.getElementById('comp').textContent='«'+COMP[cd%COMP.length]+'»';
  document.getElementById('mood').textContent=cd==0?'взволнованный перед стартом':MOODS[((cd*7+3)%97+cd)%MOODS.length];
  renderDays(d,total,p);
@@ -553,5 +562,31 @@ function m3Restart(){if(mbusy)return;newLevel()}
 async function m3Shuffle(){if(mbusy||mover||mov<=1)return;mbusy=true;mov--;hud();await reshuffle();await afterMove();mbusy=false}
 m3Init();
 
+
+/* ===== Вопрос дня ===== */
+const WEB3_KEY="57d8da9f-9a58-478d-a09d-bab80822ca01";
+const QS=["Привет! Я Гоша. Как тебя лучше называть: Лена, Леночка или как-то иначе?", ["Ты жаворонок или сова?", ["Жаворонок", "Сова", "По настроению"]], "Какой у тебя любимый цвет?", ["Что ты пьёшь по утрам?", ["Кофе", "Чай", "Какао", "Просто воду"]], ["Какой соус лучше всего к пельменям?", ["Сметана", "Уксус", "Кетчуп", "Масло", "Без соуса"]], "Сколько пельменей ты съедаешь за один раз? Только честно!", "Какая музыка у тебя играет чаще всего?", ["Какое время года твоё любимое?", ["Зима", "Весна", "Лето", "Осень"]], ["Море или горы?", ["Море", "Горы", "И то и другое"]], "Какое твоё любимое место на Бали?", "Что тебя порадовало сегодня?", ["Сладкое или солёное?", ["Сладкое", "Солёное", "Всё сразу"]], "Какой фильм или сериал ты готова пересматривать бесконечно?", "Какое блюдо ты могла бы есть каждый день?", "Как выглядит твоё идеальное утро?", "Что ты любишь делать в выходной?", "Что ты делаешь, когда нужно расслабиться?", "Какая книга тебе запомнилась больше всего?", "Какие цветы тебе нравятся?", "Какой запах для тебя самый уютный?", ["Ты путешествуешь по плану или по настроению?", ["По плану", "По настроению", "По обстоятельствам"]], "Что для тебя самое важное в поездке?", "В каких странах ты уже была и куда ещё хочешь?", "Какое твоё любимое слово или выражение?", "Что тебя смешит до слёз?", "Какая у тебя самая милая привычка?", "Что ты умеешь готовить лучше всего?", "Каким бы был твой идеальный вечер?", "Какое самое тёплое воспоминание из детства?", "Расскажи смешную историю, которая случалась с тобой.", "Какое самое смелое дело ты делала?", "Как ты оказалась на Бали?", "Что тебе нравится в жизни на острове, а что нет?", "По чему ты скучаешь больше всего из дома?", "Кто тебя вдохновляет и чем?", "Какой лучший подарок тебе дарили?", ["Что приятнее: дарить или получать подарки?", ["Дарить", "Получать", "Одинаково"]], "Какой самый красивый закат ты видела?", "Чему ты научилась за последнее время?", "Каким хобби ты бы занялась, если бы хватало времени?", "Какой комплимент тебе запомнился больше всего?", "Какой самый запоминающийся день был у тебя в этом году?", "Что для тебя значит хороший день?", "Какие качества ты ценишь в людях больше всего?", "Что тебя больше всего раздражает в мелочах?", "Какая у тебя мечта на ближайший год?", "Какой ты видишь свою жизнь через пять лет?", "Какую суперсилу ты бы выбрала?", "Что тебе помогает, когда грустно?", "Что даёт тебе энергию?", ["Как ты любишь отдыхать?", ["В компании", "Одна", "По-разному"]], "Какой лучший совет тебе давали?", "Что бы ты изменила в мире, будь у тебя волшебная палочка?", "Что ты считаешь своим главным достоинством?", "Что в себе ты хотела бы развить?", "Какое место в мире ты мечтаешь увидеть?", ["Как ты любишь общаться?", ["Сообщения", "Звонки", "Встречи вживую", "Всё понемногу"]], "Что делает общение с человеком приятным для тебя?", "Какие сюрпризы ты любишь больше всего?", "Что бы ты хотела получить вместе с пельменями?", ["Как ты оцениваешь работу Гоши?", ["Лучший голубь", "Отлично", "Огонь", "Могло быть и быстрее"]], "Что тебе нравится на этом сайте больше всего?", "Что ты думаешь про идею отправить пельмени голубем?", "Куда бы ты хотела сходить в первую очередь, когда пельмени долетят?", "Какой праздник ты любишь больше всего?", "Какую музыку ты включишь, когда откроешь посылку?", "Что ты хотела бы, чтобы человек знал о тебе с самого начала?", "Что для тебя значит забота?", "Что бы ты хотела сказать голубю напоследок?", "Последний вопрос: чего ты ждёшь от ближайших недель?"];
+var qDay='';
+const THX=["Записал и передал куда надо!","Спасибо, Гоша всё запомнил.","Ответ принят, голубь доволен.","Отличный ответ! Крыльями аплодирую.","Передам с ближайшей почтой."];
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function qCount(){return parseInt(sg('golub_qcount')||'0')}
+function qKey(d){return calDay(d)+'_'+qCount()}
+function renderQ(d){
+ const idx=qCount(),unl=calDay(d)+1,box=document.getElementById('qbody');qDay=qKey(d);
+ if(idx>=QS.length){box.innerHTML='<div class="qq">Все вопросы закончились</div><p style="margin:10px 0 0">Гоша всё записал. Спасибо за ответы!</p>';return}
+ if(idx>=unl){const prev=sg('golub_qa_'+(idx-1))||'';
+  box.innerHTML=(prev?'<div class="msg" style="text-align:left;font-size:17px"><small style="opacity:.75">Твой последний ответ</small><br>'+esc(prev)+'</div>':'')+'<p style="margin:12px 0 0;font-weight:600">Гоша: «'+THX[idx%THX.length]+'» Новый вопрос появится завтра.</p>';return}
+ const q=QS[idx],text=Array.isArray(q)?q[0]:q,opts=Array.isArray(q)?q[1]:[],more=unl-idx-1;
+ box.innerHTML='<small style="opacity:.75">Вопрос '+(idx+1)+' из '+QS.length+(more>0?' · пропущенных ещё: '+more:'')+'</small><div class="qq">'+esc(text)+'</div>'+(opts.length?'<div class="qopts">'+opts.map(o=>'<span onclick="pickQ(this)">'+esc(o)+'</span>').join('')+'</div>':'')+'<textarea id="qta" maxlength="600" placeholder="Напиши ответ голубю..."></textarea><div class="row" style="margin-top:10px"><button id="qbtn" onclick="sendQ()">Отправить голубю</button></div><p style="margin:10px 0 0;font-size:14px;opacity:.8">За ответ голубь ускоряется на 1 час. Пропущенные вопросы не пропадают.</p>'}
+function pickQ(e){document.getElementById('qta').value=e.textContent}
+async function sendQ(){
+ const idx=qCount(),ta=document.getElementById('qta'),btn=document.getElementById('qbtn'),v=ta.value.trim();
+ if(!v){toast('Напиши хотя бы пару слов');return}
+ const q=QS[idx],text=Array.isArray(q)?q[0]:q;btn.disabled=true;btn.textContent='Отправляю...';
+ try{
+  const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:WEB3_KEY,subject:'Гоша: ответ Елены на вопрос '+(idx+1)+' из '+QS.length,from_name:'Голубь Гоша',name:'Елена',message:'Вопрос '+(idx+1)+': '+text+'\n\nОтвет: '+v})});
+  const j=await r.json();if(!j.success)throw new Error('fail');
+  ss('golub_qa_'+idx,v);ss('golub_qcount',idx+1);ss('golub_boost',getBoost()+H);lastKey='';updBoostUi();renderQ(cur);upd(cur);toast('Ответ отправлен, голубь ускорен на 1 ч')
+ }catch(e){btn.disabled=false;btn.textContent='Отправить голубю';toast('Не получилось отправить. Проверь интернет и попробуй ещё раз')}}
 track();
 </script></body></html>
