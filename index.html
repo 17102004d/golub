@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0a1030">
 <title>Голубиная почта — Бали</title>
 <style>
 *{box-sizing:border-box}
@@ -66,14 +67,72 @@ body.night input{background:#2a3566;color:#fff;border-color:#4a5a9a}
 #gc{width:100%;max-width:360px;display:block;margin:10px auto;border-radius:14px;background:linear-gradient(#bfe6ff,#fff4d6);touch-action:none}
 body.night #gc{background:linear-gradient(#1a2352,#3a3f7a)}
 .tbtn{position:absolute;top:10px;left:10px;padding:8px 12px;font-size:14px}
+
+/* ===== Liquid Glass ===== */
+:root{--a1:#2dffb3;--a2:#8a5cff;--a3:#27c7ff;--txt:#1d2b3a;--glass:rgba(255,255,255,.42);--glass2:rgba(255,255,255,.28);--edge:rgba(255,255,255,.7)}
+body.night{--txt:#f4f6ff;--glass:rgba(255,255,255,.11);--glass2:rgba(255,255,255,.09);--edge:rgba(255,255,255,.34)}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",system-ui,sans-serif;color:var(--txt);-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom)}
+body.night{background:#070b22}
+body.sunset{background:#2b1640}
+body{background:#8fd0ff}
+#aur{position:fixed;inset:-20%;z-index:0;pointer-events:none;filter:blur(60px);opacity:.75}
+#aur i{position:absolute;border-radius:50%;animation:aur 18s ease-in-out infinite alternate}
+#aur i:nth-child(1){width:70vw;height:55vh;left:-10%;top:0;background:var(--a1);opacity:.55}
+#aur i:nth-child(2){width:80vw;height:60vh;right:-20%;top:15%;background:var(--a2);opacity:.6;animation-delay:-6s}
+#aur i:nth-child(3){width:70vw;height:50vh;left:10%;bottom:0;background:var(--a3);opacity:.45;animation-delay:-12s}
+@keyframes aur{to{transform:translate(8vw,6vh) scale(1.2) rotate(20deg)}}
+body:not(.night):not(.sunset){--a1:#9ff2d6;--a2:#ffc1e3;--a3:#a9d8ff}
+body.sunset{--a1:#ff9a6b;--a2:#c25cff;--a3:#ffd36b;--txt:#fff8f0;--glass:rgba(255,255,255,.16);--edge:rgba(255,255,255,.45)}
+body.sunset .card{color:#fff8f0}
+header,main{position:relative;z-index:1}
+header{padding-top:calc(env(safe-area-inset-top) + 56px)}
+h1{font-size:34px;font-weight:800;letter-spacing:-.5px;background:linear-gradient(90deg,#fff,#b9ffe5,#d3c2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+body:not(.night):not(.sunset) h1{background:linear-gradient(90deg,#1d2b3a,#3b4aa0);-webkit-background-clip:text;background-clip:text}
+header p{opacity:.8}
+main{padding-bottom:130px}
+body .card{position:relative;background:var(--glass);border:1px solid var(--edge);border-radius:30px;padding:20px;backdrop-filter:blur(26px) saturate(190%);-webkit-backdrop-filter:blur(26px) saturate(190%);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.1),0 14px 44px rgba(5,10,40,.28);overflow:hidden;color:var(--txt)}
+body .card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.28),rgba(255,255,255,0) 35%,rgba(255,255,255,0) 70%,rgba(255,255,255,.12))}
+body .card>*{position:relative}
+body .stat{background:var(--glass2);border:1px solid var(--edge);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+body .stat b{font-size:26px;font-weight:800;letter-spacing:-.5px}
+body.night .stat b{background:linear-gradient(#fff,#a9ffe0);-webkit-background-clip:text;background-clip:text;color:transparent}
+body .ev,body.night .ev{background:var(--glass2);border:1px solid var(--edge);border-radius:20px}
+body .ev.new,body.night .ev.new{background:rgba(255,170,90,.22);border-color:rgba(255,200,140,.6)}
+body .msg,body.night .msg{background:var(--glass2);border:1px solid var(--edge);border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+body .opt,body.night .opt{background:var(--glass2);border:1px solid var(--edge);border-radius:18px}
+body .opt.sel,body.night .opt.sel{background:rgba(255,160,80,.35);border-color:#ffc58a;box-shadow:0 0 18px rgba(255,160,80,.5)}
+body input,body.night input{background:var(--glass2);color:var(--txt);border:1px solid var(--edge);border-radius:18px;backdrop-filter:blur(10px)}
+body input::placeholder{color:inherit;opacity:.6}
+button{background:linear-gradient(180deg,rgba(255,170,100,.85),rgba(255,95,100,.8));border:1px solid rgba(255,255,255,.55);border-radius:999px;font-weight:700;padding:13px 22px;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),inset 0 -2px 6px rgba(0,0,0,.12),0 8px 24px rgba(255,100,90,.35);backdrop-filter:blur(8px)}
+button:active{transform:scale(.95)}
+button:disabled{background:var(--glass2);color:inherit;opacity:.6;box-shadow:none}
+#luckBtn{background:linear-gradient(180deg,rgba(60,230,140,.85),rgba(240,200,40,.85))!important}
+body .bar{height:16px;border-radius:99px;background:var(--glass2);border:1px solid var(--edge);box-shadow:inset 0 2px 4px rgba(0,0,0,.2)}
+body .bar div{background:linear-gradient(90deg,#2dffb3,#27c7ff,#8a5cff);box-shadow:0 0 16px #2dffb3;animation:none;border-radius:99px}
+body svg{background:rgba(255,255,255,.06);border:1px solid var(--edge);border-radius:24px}
+body.night svg{background:rgba(10,16,60,.35)}
+#path{stroke:#ffb36b;stroke-width:3.5;filter:drop-shadow(0 0 6px #ff9a3d)}
+#stops circle{filter:drop-shadow(0 0 4px #ffb36b)}
+#gc{background:rgba(255,255,255,.14);border:1px solid var(--edge);border-radius:24px;backdrop-filter:blur(10px)}
+body.night #gc{background:rgba(255,255,255,.07)}
+.addr{border-left:4px solid #2dffb3;border-radius:2px}
+.tbtn{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:12px;z-index:5;padding:9px 16px;font-size:14px;background:var(--glass);color:var(--txt);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 20px rgba(0,0,0,.2)}
+#sky{top:calc(env(safe-area-inset-top) + 6px);right:14px;filter:drop-shadow(0 0 14px rgba(255,255,255,.6))}
+#toast{background:rgba(30,35,70,.55);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border:1px solid rgba(255,255,255,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 10px 30px rgba(0,0,0,.3);bottom:calc(env(safe-area-inset-bottom) + 96px)}
+#dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:7;display:flex;gap:4px;padding:7px;border-radius:999px;background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(30px) saturate(200%);-webkit-backdrop-filter:blur(30px) saturate(200%);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),0 14px 40px rgba(0,0,0,.3)}
+#dock a{text-decoration:none;color:var(--txt);font-size:13px;font-weight:600;padding:9px 16px;border-radius:999px;text-align:center;line-height:1.15;transition:.2s}
+#dock a:active{background:rgba(255,255,255,.35);transform:scale(.94)}
+#dock a span{display:block;font-size:20px}
+html{scroll-behavior:smooth}.card{scroll-margin-top:70px}
+.cloud{display:none}
 </style></head><body>
-<div id="stars"></div><div id="sky">☀️</div>
+<div id="aur"><i></i><i></i><i></i></div><div id="stars"></div><div id="sky">☀️</div>
 <header><button class="tbtn" id="tbtn" onclick="cycleTheme()">🌓 Авто</button><h1><span>🕊️</span> Голубиная почта <span>🌴</span></h1><p>Доставка на Бали на крыльях</p></header>
 <main>
 <div class="card"><div class="row"><input id="code" value="GOLUB-001" placeholder="Номер трека">
 <button onclick="track()">Отследить 🔍</button></div></div>
 <div id="res" style="display:none">
-<div class="card"><h2 id="title"></h2>
+<div class="card" id="c-track"><h2 id="title"></h2>
 <div class="addr" id="route"></div>
 <div class="stats"><div class="stat"><b id="s1">0</b>км пройдено</div><div class="stat"><b id="s2">0</b>км осталось</div><div class="stat"><b id="s3">0</b>до прибытия</div><div class="stat"><b id="s4">0</b>км/ч</div></div>
 <div class="bar"><div id="prog"></div></div>
@@ -93,20 +152,21 @@ body.night #gc{background:linear-gradient(#1a2352,#3a3f7a)}
 <div class="card"><h3 style="margin-top:0">👗 Гардероб голубя</h3>
 <div id="wardrobe"></div></div>
 
-<div class="card"><h3 style="margin-top:0">⚡ Ускорить голубя</h3>
+<div class="card" id="c-boost"><h3 style="margin-top:0">⚡ Ускорить голубя</h3>
 <p style="margin:0 0 10px">Раз в сутки можно покормить голубя и погладить его. Он будет лететь быстрее и прилетит раньше.</p>
 <div class="row"><button id="feedBtn" onclick="boost('feed')">🌾 Покормить (−3 ч)</button><button id="petBtn" onclick="boost('pet')">🤗 Погладить (−1 ч)</button></div>
 <div class="row" style="margin-top:10px"><button id="luckBtn" style="background:linear-gradient(135deg,#27ae60,#f1c40f)" onclick="lucky()">🍀 Рискнуть: шанс 0,001% на +1000 км</button></div>
 <p id="luckInfo" style="margin:8px 0 0;color:#667"></p>
 <p id="boostInfo" style="margin:10px 0 0;font-weight:600"></p></div>
 
-<div class="card"><h3 style="margin-top:0">🌾 Мини-игра: лови зёрна</h3>
+<div class="card" id="c-game"><h3 style="margin-top:0">🌾 Мини-игра: лови зёрна</h3>
 <p style="margin:0 0 6px">20 секунд. Двигай голубя пальцем или мышкой (на компьютере ещё стрелками). 🌾 +1, 🍞 +2, 🌽 +3. За 10 очков голубь ускоряется на 1 ч, за 25 на 2 ч, за 40 на 3 ч (награда раз в сутки).</p>
 <canvas id="gc" width="320" height="420"></canvas>
 <div class="row" style="justify-content:center"><button id="gbtn" onclick="startGame()">▶️ Играть</button></div>
 <p id="ginfo" style="text-align:center;margin:8px 0 0;font-weight:600"></p></div>
-<div class="card"><h3 style="margin-top:0">📖 Дневник пути</h3><div id="log"></div></div>
+<div class="card" id="c-log"><h3 style="margin-top:0">📖 Дневник пути</h3><div id="log"></div></div>
 </div></main>
+<nav id="dock"><a href="#c-track"><span>🕊️</span>Трек</a><a href="#c-boost"><span>⚡</span>Ускорить</a><a href="#c-game"><span>🌾</span>Игра</a><a href="#c-log"><span>📖</span>Дневник</a></nav>
 <div id="toast"></div>
 <script>
 for(let i=0;i<5;i++){const c=document.createElement('div');c.className='cloud';c.textContent='☁️';c.style.top=(5+i*17)+'vh';c.style.animationDuration=(40+i*12)+'s';c.style.animationDelay=(-i*9)+'s';document.body.prepend(c)}
